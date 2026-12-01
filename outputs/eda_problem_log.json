@@ -1,0 +1,535 @@
+[
+  {
+    "#":1,
+    "problem":"Identifier columns stored as numbers (`ID`, `customer_id`)",
+    "evidence":"`ID` distinct on 6,534\/6,534 rows and unrelated to date; `customer_id` has 610 values over 6,534 rows",
+    "solution":"Never a feature: `ID` keys the submission, `customer_id` joins `clientes.csv`",
+    "why":"A numeric id would be read by a model as a quantity; `customer_id` would let it memorise customers, which does not transfer to new ones",
+    "stage":"feature selection",
+    "fit inside CV fold":false,
+    "changes":"2 columns out of the model",
+    "carries":{
+      "applied":false,
+      "never_features":[
+        "ID",
+        "customer_id"
+      ],
+      "customer_id_use":[
+        "join key to clientes"
+      ]
+    }
+  },
+  {
+    "#":2,
+    "problem":"Mild class imbalance (56% \/ 44%); accuracy flatters a trivial model",
+    "evidence":"class 1 = 55.92%; always-predict-1 gets accuracy 0.559 and F1 0.717",
+    "solution":"Select by F1 on class 1; beat the 0.717 always-1 baseline",
+    "why":"F1 punishes both missed repeaters and false alarms; accuracy alone cannot tell a real model from the trivial always-1 one",
+    "stage":"validation design",
+    "fit inside CV fold":false,
+    "changes":"metric = F1; no stratification",
+    "carries":{
+      "applied":false,
+      "metric":"F1 (class 1)",
+      "stratify":false,
+      "trivial_f1":0.7173
+    }
+  },
+  {
+    "#":3,
+    "problem":"65 blank rows (every feature missing), the only 'duplicates'",
+    "evidence":"65 rows with all 36 features missing; 10 surplus exact duplicates, all blank; none in test",
+    "solution":"Drop them first in preprocessing (stateless filter)",
+    "why":"They carry no signal; the test set has no such rows, so the model is never asked to predict one; keeping them would force imputation of whole rows",
+    "stage":"preprocessing",
+    "fit inside CV fold":false,
+    "changes":"−65 rows",
+    "carries":{
+      "applied":false,
+      "op":"drop_rows",
+      "where":"all feature columns NaN",
+      "feature_cols":[
+        "Total a Pagar",
+        "Total Bruto",
+        "Total Liquido",
+        "Total Imp_",
+        "Total Portes",
+        "Total Desc_ Global",
+        "Total Desc_ Linha",
+        "Custo",
+        "N_ Detalhes",
+        "invoice_count_current_purchase",
+        "days_since_previous_purchase",
+        "customer_tenure_days",
+        "prior_purchase_count",
+        "prior_total_spend",
+        "prior_mean_purchase_value",
+        "prior_std_purchase_value",
+        "prior_min_purchase_value",
+        "prior_max_purchase_value",
+        "prior_mean_gap_days",
+        "prior_std_gap_days",
+        "purchase_count_30d",
+        "spend_30d",
+        "purchase_count_90d",
+        "spend_90d",
+        "purchase_count_180d",
+        "spend_180d",
+        "purchase_count_365d",
+        "spend_365d",
+        "payment_type",
+        "salesperson",
+        "commercial_zone",
+        "transport_method",
+        "warehouse",
+        "document_series",
+        "purchase_date",
+        "random_noise"
+      ]
+    }
+  },
+  {
+    "#":4,
+    "problem":"Same customer on many rows (610 customers, 6,534 rows)",
+    "evidence":"median 4 rows\/customer, max 277; 94.5% of test rows have a customer in train",
+    "solution":"Time-ordered folds, not grouped (Notebook 2, section 2); 94.5% of test rows are known customers",
+    "why":"With plain k-fold the model sees a customer's other purchases in training and is scored on the same customer: the estimate becomes optimistic",
+    "stage":"validation design",
+    "fit inside CV fold":false,
+    "changes":"validation: time-ordered, 90-day gap",
+    "carries":{
+      "applied":false,
+      "validation":[
+        "time-ordered",
+        "90-day gap"
+      ]
+    }
+  },
+  {
+    "#":5,
+    "problem":"Nulls that cannot exist for a first purchase (603 rows, MNAR)",
+    "evidence":"603 first purchases; 5,921 null cells fully explained by prior_purchase_count rules, 0 violations; `prior_min_purchase_value` is null in 603 rows (exactly the first purchases); repeat rate 0.333 vs 0.583",
+    "solution":"No separate `is_first_purchase` column: `prior_min_purchase_value` is missing exactly for the first purchases, so the 0\/1 missing flag the pipeline adds for it *is* the first-purchase indicator. Median fill inside the fold, plus that flag (Notebook 2, section 3). The fill methods are not benchmarked against each other",
+    "why":"The absence means 'no history', which is information about the customer; the flag keeps it, and the median only keeps the column usable for the model",
+    "stage":"preprocessing",
+    "fit inside CV fold":true,
+    "changes":"+1 flag per column with gaps; 5,921 null cells explained",
+    "carries":{
+      "applied":false,
+      "indicator":"missing flag of prior_min_purchase_value == first purchase",
+      "fill":"median, inside the fold"
+    }
+  },
+  {
+    "#":6,
+    "problem":"Scattered missing values (~3%) in 8 columns",
+    "evidence":"1,557 null cells over 8 columns; null flags uncorrelated with each other (max |r| = 0.03)",
+    "solution":"SimpleImputer (median for numeric, a \"missing\" level for categorical) fitted on the training fold. KNN and Iterative imputation were not benchmarked: the nulls look MCAR and are about 3% per column, so a smarter fill could change little",
+    "why":"They look MCAR, so a simple fill costs only some precision; at about 3% per column a smarter fill could change little",
+    "stage":"preprocessing",
+    "fit inside CV fold":true,
+    "changes":"1,557 cells filled inside the fold",
+    "carries":{
+      "applied":false,
+      "columns":[
+        "days_since_previous_purchase",
+        "prior_mean_purchase_value",
+        "prior_mean_gap_days",
+        "spend_365d",
+        "payment_type",
+        "salesperson",
+        "transport_method",
+        "warehouse"
+      ],
+      "fill":"SimpleImputer median \/ 'missing' level, inside the fold"
+    }
+  },
+  {
+    "#":7,
+    "problem":"Impossible values: 1,000,000,000 placeholders and negatives",
+    "evidence":"94 range-violating cells in 4 columns; 12 such cells in test",
+    "solution":"One stateless function for train and test: values >= 1e8, or < 0 in [0, inf) columns, become NaN; then the missing-value plan (fit inside the fold)",
+    "why":"These are errors, not extremes: they carry no information about the customer. Winsorising would invent a plausible-looking number; NaN lets the fold-fitted imputer decide",
+    "stage":"preprocessing",
+    "fit inside CV fold":false,
+    "changes":"94 cells to NaN (12 in test)",
+    "carries":{
+      "applied":false,
+      "op":"to_nan",
+      "rule":">= 1e8 or < 0",
+      "columns":[
+        "Total a Pagar",
+        "Total Bruto",
+        "Total Liquido",
+        "Total Imp_",
+        "Total Portes",
+        "Total Desc_ Global",
+        "Total Desc_ Linha",
+        "Custo",
+        "N_ Detalhes",
+        "invoice_count_current_purchase",
+        "days_since_previous_purchase",
+        "customer_tenure_days",
+        "prior_purchase_count",
+        "prior_total_spend",
+        "prior_mean_purchase_value",
+        "prior_std_purchase_value",
+        "prior_min_purchase_value",
+        "prior_max_purchase_value",
+        "prior_mean_gap_days",
+        "prior_std_gap_days",
+        "purchase_count_30d",
+        "spend_30d",
+        "purchase_count_90d",
+        "spend_90d",
+        "purchase_count_180d",
+        "spend_180d",
+        "purchase_count_365d",
+        "spend_365d"
+      ]
+    }
+  },
+  {
+    "#":8,
+    "problem":"Hidden errors: inflated `prior_mean_purchase_value` and `spend_365d`",
+    "evidence":"prior_mean != prior_total_spend\/prior_purchase_count in 46 rows (median 16.1x off); spend_365d > prior_total_spend in 39 rows (median 10.8x)",
+    "solution":"Recompute the mean as total \/ count; `spend_365d` above lifetime spend becomes NaN",
+    "why":"The stored mean obeys an exact identity in the other rows, so the identity is a better repair than any imputation; nothing is fitted, so nothing can leak",
+    "stage":"preprocessing",
+    "fit inside CV fold":false,
+    "changes":"46 + 39 rows corrected",
+    "carries":{
+      "applied":false,
+      "recompute":{
+        "prior_mean_purchase_value":"prior_total_spend \/ prior_purchase_count where prior_purchase_count > 0"
+      },
+      "to_nan":{
+        "spend_365d":"> prior_total_spend"
+      }
+    }
+  },
+  {
+    "#":9,
+    "problem":"Amount columns are exact sums of each other",
+    "evidence":"Total a Pagar = Liquido + Imp_ in 100% of rows; Liquido = Bruto - Desc_Linha - Desc_Global in 100% of rows; Portes is not part of Pagar (a rule, not an error)",
+    "solution":"Keep a non-redundant subset chosen by the selection vote; do not repair",
+    "why":"Perfectly collinear columns make coefficients of linear models unstable and add no information; this is not a data error",
+    "stage":"feature selection",
+    "fit inside CV fold":true,
+    "changes":"fewer amount columns",
+    "carries":{
+      "applied":false,
+      "identities":[
+        "Total a Pagar = Total Liquido + Total Imp_",
+        "Total Liquido = Total Bruto - Total Desc_ Linha - Total Desc_ Global"
+      ]
+    }
+  },
+  {
+    "#":10,
+    "problem":"Heavy right skew (27 of 28 numeric features)",
+    "evidence":"27 of 28 numeric features have skew > 2 (max 27.5); mean\/median > 2 in 9",
+    "solution":"`log1p` on the amount, count and day-span columns (stateless), then StandardScaler fitted on the training fold. A fixed choice made for the skew, not benchmarked against other transforms",
+    "why":"Skew pulls means and standard deviations (hence StandardScaler and linear models) toward a few large customers; `log1p` is stateless, so it cannot leak",
+    "stage":"preprocessing",
+    "fit inside CV fold":false,
+    "changes":"`log1p` on 27 columns",
+    "carries":{
+      "applied":false,
+      "transform":"log1p (fixed)",
+      "columns":[
+        "Total a Pagar",
+        "Total Bruto",
+        "Total Liquido",
+        "Total Imp_",
+        "Total Portes",
+        "Total Desc_ Global",
+        "Total Desc_ Linha",
+        "Custo",
+        "N_ Detalhes",
+        "invoice_count_current_purchase",
+        "days_since_previous_purchase",
+        "prior_purchase_count",
+        "prior_total_spend",
+        "prior_mean_purchase_value",
+        "prior_std_purchase_value",
+        "prior_min_purchase_value",
+        "prior_max_purchase_value",
+        "prior_mean_gap_days",
+        "prior_std_gap_days",
+        "purchase_count_30d",
+        "spend_30d",
+        "purchase_count_90d",
+        "spend_90d",
+        "purchase_count_180d",
+        "spend_180d",
+        "purchase_count_365d",
+        "spend_365d"
+      ]
+    }
+  },
+  {
+    "#":11,
+    "problem":"Zero-inflated, near-constant columns (Q1 = Q3)",
+    "evidence":"Q1 == Q3 in ['Total Portes', 'Total Desc_ Global', 'invoice_count_current_purchase']; zeros: Desc_ Global 98%, Portes 84%, spend_30d 67%",
+    "solution":"Kept as they are (after `log1p`); the feature-selection vote inside each fold decides whether they stay. No \"> 0\" indicators were added. The IQR rule is not used on them",
+    "why":"More than half of the values are one number, so the numeric scale carries little and the rule 'beyond 1.5 IQR' flags every non-zero value",
+    "stage":"feature selection",
+    "fit inside CV fold":true,
+    "changes":"decided by the selection vote",
+    "carries":{
+      "applied":false,
+      "decided_by":"selection vote inside the fold",
+      "columns":[
+        "Total Portes",
+        "Total Desc_ Global",
+        "invoice_count_current_purchase"
+      ]
+    }
+  },
+  {
+    "#":12,
+    "problem":"Extreme but possible values; the IQR rule flags 66% of rows",
+    "evidence":"IQR = 0 in 3 columns; elsewhere it flags 0-16% per column; 66% of rows carry at least one flag",
+    "solution":"No rows removed and no winsorising. The only treatment is `log1p`, which compresses the large values; the extreme rows are legitimate large customers. The IQR rule is not used",
+    "why":"Fences computed before the split use validation rows; flagged rows are large, legitimate customers whose behaviour is exactly what the model must learn",
+    "stage":"preprocessing",
+    "fit inside CV fold":false,
+    "changes":"0 rows removed",
+    "carries":{
+      "applied":false,
+      "outliers":"kept",
+      "treatment":"log1p only",
+      "exclude_from_iqr":[
+        "Total Portes",
+        "Total Desc_ Global",
+        "invoice_count_current_purchase"
+      ]
+    }
+  },
+  {
+    "#":13,
+    "problem":"High-cardinality categoricals (`transport_method`: 80 levels)",
+    "evidence":"levels: {'payment_type': 9, 'salesperson': 9, 'commercial_zone': 5, 'transport_method': 80, 'warehouse': 2, 'document_series': 3}; levels below 1% of rows in `transport_method`: 59",
+    "solution":"OneHotEncoder fitted on the training fold, with levels below 1% of rows grouped into one rare column (`min_frequency=0.01`); unseen test levels go to that column (`handle_unknown=\"infrequent_if_exist\"`). TargetEncoder was not used",
+    "why":"One-hot of 80 levels is sparse and noisy; rates on tiny groups are unreliable, so rare levels are merged into one column",
+    "stage":"preprocessing",
+    "fit inside CV fold":true,
+    "changes":"59 of 80 levels into one rare column",
+    "carries":{
+      "applied":false,
+      "encoder":"OneHotEncoder(min_frequency=0.01, handle_unknown='infrequent_if_exist')"
+    }
+  },
+  {
+    "#":14,
+    "problem":"Test set lies strictly in the future of train",
+    "evidence":"train 2015-07-11 -> 2025-02-15; test 2025-05-24 -> 2026-10-06; test starts after train ends: True",
+    "solution":"Time-ordered validation, expanding windows with a 90-day gap (Notebook 2, section 2)",
+    "why":"Random folds mix past and future; the score would then not estimate performance on a later period, which is what Kaggle measures",
+    "stage":"validation design",
+    "fit inside CV fold":false,
+    "changes":"validation: time-ordered, 90-day gap",
+    "carries":{
+      "applied":false,
+      "validation":"time-ordered expanding window",
+      "train_end":"2025-02-15",
+      "test_start":"2025-05-24"
+    }
+  },
+  {
+    "#":15,
+    "problem":"`document_series` is a time proxy; test has 1 level",
+    "evidence":"series by year: S3 2015-2021, S1 2017-2021, S2 2021+; test rows by series {'Ctrl Z Series 2': 986}",
+    "solution":"Candidate drop in feature selection",
+    "why":"A model learning 'series -> era' cannot use it on a test set that has only one value, and it adds drift sensitivity",
+    "stage":"feature selection",
+    "fit inside CV fold":true,
+    "changes":"probably 1 column dropped",
+    "carries":{
+      "applied":false,
+      "candidate_drop":[
+        "document_series"
+      ]
+    }
+  },
+  {
+    "#":16,
+    "problem":"Target recoverable from later rows (99.1% of train)",
+    "evidence":"'next purchase within 90 days' rebuilds the target in 99.1% of 6,046 train rows",
+    "solution":"No feature may use later rows; document the finding only",
+    "why":"Such a feature would be perfect in cross-validation yet impossible in real use: textbook data leakage",
+    "stage":"feature engineering rule",
+    "fit inside CV fold":false,
+    "changes":"backward-looking features only",
+    "carries":{
+      "applied":false,
+      "rule":"no feature may use later rows of the same customer"
+    }
+  },
+  {
+    "#":17,
+    "problem":"Covariate shift: history features larger in test (16 of 28 medians off by > 25%)",
+    "evidence":"16 of 28 column medians differ by > 25%; e.g. tenure x2.9, prior_total_spend x3.7, prior_purchase_count x2.5",
+    "solution":"Time-ordered validation. Rate features (purchases per year, recent share, discount and margin rates) are tested against the raw columns in Notebook 2, section 3, and kept only if they raise validation F1. `log1p` is applied to all history columns",
+    "why":"A model that learns thresholds on raw cumulative values will meet values outside its training range on the later test period; random folds would not show this",
+    "stage":"validation design \/ feature engineering",
+    "fit inside CV fold":false,
+    "changes":"raw vs rate features compared",
+    "carries":{
+      "applied":false,
+      "validation":"time-ordered",
+      "rate_features":"tested in preprocessing, kept only if F1 rises",
+      "transform":"log1p",
+      "shifted_columns":[
+        "Total a Pagar",
+        "Total Bruto",
+        "Total Liquido",
+        "Total Desc_ Linha",
+        "Custo",
+        "N_ Detalhes",
+        "customer_tenure_days",
+        "prior_purchase_count",
+        "prior_total_spend",
+        "prior_std_purchase_value",
+        "prior_min_purchase_value",
+        "prior_max_purchase_value",
+        "spend_90d",
+        "spend_180d",
+        "purchase_count_365d",
+        "spend_365d"
+      ]
+    }
+  },
+  {
+    "#":18,
+    "problem":"Categories in test never seen in train (zone: 21% of test rows)",
+    "evidence":"unseen levels per column: {'payment_type': 3, 'salesperson': 0, 'commercial_zone': 2, 'transport_method': 2, 'warehouse': 1, 'document_series': 0}; rows affected %: {'payment_type': 0.3, 'salesperson': 0.0, 'commercial_zone': 21.2, 'transport_method': 6.4, 'warehouse': 0.7, 'document_series': 0.0}",
+    "solution":"`handle_unknown` \/ infrequent grouping; no category list is built from test",
+    "why":"A fitted encoder crashes or misaligns on a level it has not seen; test levels may not be used to build the encoding (leakage)",
+    "stage":"preprocessing",
+    "fit inside CV fold":true,
+    "changes":"unknown-level plan fixed before modelling",
+    "carries":{
+      "applied":false,
+      "unknown_level_plan":"handle_unknown \/ infrequent grouping",
+      "columns":[
+        "payment_type",
+        "salesperson",
+        "commercial_zone",
+        "transport_method",
+        "warehouse",
+        "document_series"
+      ]
+    }
+  },
+  {
+    "#":19,
+    "problem":"`clientes.csv`: empty, identifier-like, sparse columns",
+    "evidence":"customer_type 100% null; company_name 1141\/1143 distinct; address 1120\/1143; island 51% null",
+    "solution":"Left join on `customer_id`; keep country, region, island; drop the empty column",
+    "why":"Joined rows are unchanged (validated), static customer attributes are known at prediction time; fine levels would be sparse duplicates of coarse ones and identifiers invite memorisation",
+    "stage":"preprocessing \/ feature selection",
+    "fit inside CV fold":true,
+    "changes":"+3 columns; 6,534 rows kept",
+    "carries":{
+      "applied":false,
+      "join":{
+        "on":"customer_id",
+        "how":"left",
+        "validate":"m:1"
+      },
+      "keep":[
+        "country_or_region",
+        "commercial_region",
+        "island"
+      ],
+      "drop_empty":[
+        "customer_type"
+      ],
+      "identifiers":[
+        "company_name",
+        "address",
+        "street"
+      ]
+    }
+  },
+  {
+    "#":20,
+    "problem":"`customer_since_year` duplicates `customer_tenure_days` (ρ ≈ 0.92)",
+    "evidence":"Spearman between customer_tenure_days and years since customer_since_year = 0.92",
+    "solution":"Not joined: only the three geography codes are taken from `clientes.csv`. `customer_tenure_days` already carries the same information",
+    "why":"Two near-copies of the same information inflate the feature count without adding signal",
+    "stage":"feature selection",
+    "fit inside CV fold":false,
+    "changes":"1 column not used",
+    "carries":{
+      "applied":false,
+      "pair":[
+        "customer_since_year",
+        "customer_tenure_days"
+      ],
+      "kept":"customer_tenure_days only"
+    }
+  },
+  {
+    "#":21,
+    "problem":"`random_noise` looks like pure noise (ρ = -0.008)",
+    "evidence":"Spearman with target -0.008 (p = 0.51); N(0,1)-like, its negative values are not errors",
+    "solution":"Test it in feature selection inside the fold; expect removal",
+    "why":"A variable with no relation to the target adds only variance; removing it is feature selection, so it is decided there, not in the EDA",
+    "stage":"feature selection",
+    "fit inside CV fold":true,
+    "changes":"probably 1 column dropped",
+    "carries":{
+      "applied":false,
+      "candidate_drop":[
+        "random_noise"
+      ],
+      "decide_in":"feature selection, inside the fold"
+    }
+  },
+  {
+    "#":22,
+    "problem":"7 feature pairs with |ρ| ≥ 0.9",
+    "evidence":"7 of 378 feature pairs: amount trio (Pagar\/Liquido\/Bruto), count~spend in 30d and 90d windows, prior_purchase_count~prior_total_spend, prior_std~prior_max",
+    "solution":"Selection vote inside each fold; one representative per pair",
+    "why":"Near-copies add no information, destabilise linear models, and make importances ambiguous; a vote of several methods avoids relying on one technique",
+    "stage":"feature selection",
+    "fit inside CV fold":true,
+    "changes":"1 column kept per pair",
+    "carries":{
+      "applied":false,
+      "pairs_abs_rho_ge_0.9":[
+        [
+          "Total a Pagar",
+          "Total Liquido"
+        ],
+        [
+          "Total Bruto",
+          "Total Liquido"
+        ],
+        [
+          "Total a Pagar",
+          "Total Bruto"
+        ],
+        [
+          "purchase_count_30d",
+          "spend_30d"
+        ],
+        [
+          "prior_std_purchase_value",
+          "prior_max_purchase_value"
+        ],
+        [
+          "purchase_count_90d",
+          "spend_90d"
+        ],
+        [
+          "prior_purchase_count",
+          "prior_total_spend"
+        ]
+      ]
+    }
+  }
+]
