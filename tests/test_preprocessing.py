@@ -99,3 +99,18 @@ def test_features_are_safe_on_zero_denominators():
     row = blank_impossible(DATA.head(1)).assign(prior_mean_gap_days=0.0, purchase_count_365d=0.0)
     out = add_features(row)
     assert np.isnan(out["overdue_ratio"]).all() and np.isnan(out["recent_share_90_365"]).all()
+
+
+# ---------------------------------------------------------------- project additions
+def test_exclude_removes_columns_and_their_flags():
+    excluded = ["spend_365d", "payment_type", "island"]
+    names = build_preprocessor(clientes=CLIENTES, exclude=excluded).fit(X, Y).get_feature_names_out()
+    assert not any(n == c or n.startswith(c + "_") or n.endswith(c) for n in names for c in excluded)
+
+
+def test_fitted_preprocessor_can_be_saved_and_reloaded(tmp_path):
+    import joblib
+    fitted = build_preprocessor(clientes=CLIENTES).fit(X, Y)
+    joblib.dump(fitted, tmp_path / "prep.joblib")
+    reloaded = joblib.load(tmp_path / "prep.joblib")
+    assert np.allclose(fitted.transform(TEST), reloaded.transform(TEST))
