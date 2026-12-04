@@ -15,6 +15,8 @@ from data), so they cannot leak. The only fitted steps are the imputers, the
 scaler and the encoder, and they learn only from the rows passed to ``fit``.
 """
 
+from functools import partial
+
 import numpy as np
 from sklearn.compose import ColumnTransformer
 from sklearn.impute import MissingIndicator, SimpleImputer
@@ -34,7 +36,7 @@ NUMERIC = [
     "purchase_count_90d", "spend_90d", "purchase_count_180d", "spend_180d",
     "purchase_count_365d", "spend_365d", "random_noise",
 ]
-# document_series is not a candidate: it is a period code (Notebook 2, section 4.1).
+# document_series is not a candidate: it is a period code (homework Notebook 2, section 4.1; project section III.3).
 CATEGORICAL = ["payment_type", "salesperson", "commercial_zone", "transport_method", "warehouse"]
 # Right-skewed amounts, counts and day spans.
 LOG1P = [c for c in NUMERIC if c not in ("invoice_count_current_purchase", "random_noise")]
@@ -97,7 +99,7 @@ def join_clientes(df, clientes):
 
 # ------------------------------------------------------------------ rate features (log #17)
 # Rates instead of cumulative amounts: Notebook 1 (section 13) shows that cumulative
-# history columns are much larger in test. Tested in Notebook 2 (section 3), not kept.
+# history columns are much larger in test. Tested in homework Notebook 2 (section 3) and project section III.2, not kept.
 NEW_FEATURES = ["overdue_ratio", "purchases_per_year", "recent_share_90_365",
                 "discount_rate", "margin_rate", "avg_line_value"]
 NEW_LOG1P = ["overdue_ratio", "purchases_per_year", "avg_line_value"]   # >= 0 and right-skewed
@@ -137,21 +139,27 @@ def _log1p(df, columns):
     return df
 
 
-def _names_plus(extra):
+def _append_names(transformer, input_features, extra=()):
     """feature_names_out for a step that appends columns, so get_feature_names_out() works."""
-    return lambda transformer, input_features: np.asarray(list(input_features) + list(extra), dtype=object)
+    return np.asarray(list(input_features) + list(extra), dtype=object)
 
 
-def build_preprocessor(use_clientes=True, use_features=False, clientes=None):
+def _names_plus(extra):
+    """A named function instead of a lambda, so the fitted pipeline can be saved with joblib."""
+    return partial(_append_names, extra=tuple(extra))
+
+
+def build_preprocessor(use_clientes=True, use_features=False, clientes=None, exclude=()):
     """Domain rules -> [clientes join] -> [rate features] -> log1p -> impute/scale, flags, one-hot.
 
     Raw train/test columns in, numeric matrix out. The defaults are the final choice
-    of Notebook 2, section 3: the clientes join is kept, the rate features are not.
+    of homework Notebook 2, section 3 (project section III.2): the clientes join is kept, the rate features are not.
 
     Args:
         use_clientes: join the coarse geography codes from clientes.csv (log #19).
         use_features: add the six rate features (log #17). Tested, not kept.
         clientes: the raw clientes DataFrame; loaded from data/raw if None.
+        exclude: candidate columns to leave out (used by the ablation study only).
 
     Returns:
         An unfitted sklearn Pipeline. Fit it on training rows only.
@@ -172,6 +180,10 @@ def build_preprocessor(use_clientes=True, use_features=False, clientes=None):
             add_features, feature_names_out=_names_plus(NEW_FEATURES))))
         numeric += NEW_FEATURES
         log_cols += NEW_LOG1P
+
+    numeric = [c for c in numeric if c not in exclude]
+    categorical = [c for c in categorical if c not in exclude]
+    log_cols = [c for c in log_cols if c not in exclude]
 
     steps += [
         ("log1p", FunctionTransformer(_log1p, kw_args={"columns": log_cols}, feature_names_out="one-to-one")),
