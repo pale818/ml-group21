@@ -2,7 +2,7 @@
 
 Author: Nikola · first version 3 Oct 2026 · **decision rule frozen 18 Oct 2026, before the final notebook run**
 
-Implemented in Notebook 2 (`notebooks/Homework_Group21_2_Pipeline.ipynb`, sections 2, 5 and 6).
+Implemented in the homework's Notebook 2 (`appendix/homework/Homework_Group21_2_Pipeline.ipynb`, sections 2, 5 and 6) and, for the project, in `Project_Group21.ipynb` (sections I and III); see section 8.
 
 ## 1. Assessment strategy
 
@@ -75,3 +75,15 @@ The problem log of Notebook 1 proposed two things this plan does differently:
 - **Folds grouped by customer.** Not used: 94.5% of test rows belong to customers already in train, so grouped folds would measure a situation that covers 5.5% of test. The notebook reports F1 for new customers separately (section 5, limitations).
 
 Everything else it handed over is applied: the 90-day gap (the target is rebuilt from the customer's next purchase in 99.1% of rows), the domain rules, removal of `document_series` and of the blank rows, and selection of `random_noise` and redundant columns inside the folds.
+
+## 8. Project (November 2026)
+
+`Project_Group21.ipynb` uses the assessment strategy, the metric, the cutoff grid (0.20 to 0.70) and the decision rule of sections 1–4 unchanged. What was extended:
+
+- **Candidates:** five algorithms instead of four: logistic regression, LDA, decision tree, KNN and random forest (the brief asks for at least five covered in class).
+- **Simplicity order:** logistic regression < LDA < decision tree < KNN < random forest, by the same criterion as section 4.5. LDA was placed in the order before the project search was run.
+- **Implementation:** the search runs with sklearn `GridSearchCV` (Week 5; `cv` = the five folds) instead of our own tuning loop. It uses one F1 scorer per cutoff plus ROC-AUC, so a model is fitted once per fold and scored at every cutoff, and a `memory` cache on the pipeline, so preprocessing and selection are fitted once per fold. The result is identical to the homework code (`src/assessment.py`, still used by the appendix notebooks).
+- **Floor and defaults:** "predict 1 for everyone" is computed with `DummyClassifier(strategy="most_frequent")`, and each model is also scored with its default settings, to show what the search adds (Week 6).
+- **Name of the forward estimate:** it is a nested cross-validation (Week 5) whose outer folds go forward in time: the inner loop chooses on folds 1…k−1, the outer loop scores fold k.
+
+Result of the project run: logistic regression is both leader and choice (C = 100, balanced, cutoff 0.35; mean validation F1 0.765). LDA, KNN and the random forest are within one standard error. The nested (forward) estimate is 0.764. The test labels are identical to the homework's Version 04.
