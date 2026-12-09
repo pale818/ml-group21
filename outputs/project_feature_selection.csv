@@ -1,0 +1,106 @@
+,filter,wrapper,embedded,kept,kept in folds (of 5)
+Total a Pagar,False,False,False,False,0
+Total Bruto,False,False,False,False,2
+Total Liquido,False,False,False,False,0
+Total Imp_,True,True,True,True,5
+Total Portes,False,False,False,False,0
+Total Desc_ Global,False,False,False,False,0
+Total Desc_ Linha,True,True,True,True,5
+Custo,False,True,False,False,1
+N_ Detalhes,False,False,False,False,0
+invoice_count_current_purchase,True,False,False,False,0
+days_since_previous_purchase,False,False,False,False,0
+customer_tenure_days,False,True,False,False,0
+prior_purchase_count,False,True,False,False,0
+prior_total_spend,False,True,False,False,0
+prior_mean_purchase_value,False,False,False,False,0
+prior_std_purchase_value,False,False,False,False,0
+prior_min_purchase_value,True,False,False,False,0
+prior_max_purchase_value,True,True,True,True,5
+prior_mean_gap_days,True,True,True,True,5
+prior_std_gap_days,False,False,True,False,3
+purchase_count_30d,True,False,False,False,0
+spend_30d,False,True,False,False,0
+purchase_count_90d,False,True,True,True,5
+spend_90d,True,False,False,False,2
+purchase_count_180d,False,True,False,False,0
+spend_180d,False,False,False,False,0
+purchase_count_365d,True,True,True,True,5
+spend_365d,False,True,False,False,0
+random_noise,False,False,False,False,0
+missingindicator_days_since_previous_purchase,False,False,False,False,0
+missingindicator_prior_mean_purchase_value,True,False,False,False,0
+missingindicator_prior_std_purchase_value,False,False,False,False,0
+missingindicator_prior_min_purchase_value,False,False,False,False,0
+missingindicator_prior_max_purchase_value,False,False,False,False,0
+missingindicator_prior_mean_gap_days,False,False,False,False,0
+missingindicator_prior_std_gap_days,True,False,False,False,0
+missingindicator_spend_365d,False,False,False,False,0
+payment_type_Maybe Tomorrow Payment 10,False,False,False,False,0
+payment_type_Maybe Tomorrow Payment 12,False,False,False,False,0
+payment_type_Maybe Tomorrow Payment 7,True,False,False,False,0
+payment_type_Maybe Tomorrow Payment 9,True,True,False,True,5
+payment_type_missing,False,False,False,False,0
+payment_type_infrequent_sklearn,False,False,False,False,0
+salesperson_VLOOKUP Master 1,True,False,False,False,0
+salesperson_VLOOKUP Master 2,False,False,False,False,0
+salesperson_VLOOKUP Master 4,True,True,True,True,5
+salesperson_VLOOKUP Master 7,False,False,False,False,0
+salesperson_VLOOKUP Master 9,False,False,False,False,0
+salesperson_missing,False,False,False,False,0
+salesperson_infrequent_sklearn,False,False,False,False,0
+commercial_zone_Decorative Dashboard Zone 2,False,False,False,False,0
+commercial_zone_Decorative Dashboard Zone 4,False,False,False,False,0
+commercial_zone_infrequent_sklearn,False,False,False,False,0
+transport_method_Maybe Tomorrow Delivery 11,True,True,False,True,5
+transport_method_Maybe Tomorrow Delivery 35,False,False,False,False,0
+transport_method_Maybe Tomorrow Delivery 36,False,False,False,False,0
+transport_method_Maybe Tomorrow Delivery 40,False,False,False,False,0
+transport_method_Maybe Tomorrow Delivery 41,False,False,False,False,0
+transport_method_Maybe Tomorrow Delivery 44,False,False,False,False,0
+transport_method_Maybe Tomorrow Delivery 45,False,False,False,False,0
+transport_method_Maybe Tomorrow Delivery 46,False,False,False,False,0
+transport_method_Maybe Tomorrow Delivery 47,False,False,False,False,0
+transport_method_Maybe Tomorrow Delivery 51,False,False,False,False,0
+transport_method_Maybe Tomorrow Delivery 53,False,False,False,False,0
+transport_method_Maybe Tomorrow Delivery 56,False,False,False,False,1
+transport_method_Maybe Tomorrow Delivery 59,False,False,False,False,0
+transport_method_Maybe Tomorrow Delivery 61,False,False,False,False,0
+transport_method_Maybe Tomorrow Delivery 66,False,False,False,False,0
+transport_method_Maybe Tomorrow Delivery 68,True,False,True,True,5
+transport_method_Maybe Tomorrow Delivery 71,False,False,False,False,0
+transport_method_Maybe Tomorrow Delivery 72,True,False,False,False,0
+transport_method_Maybe Tomorrow Delivery 73,False,False,False,False,0
+transport_method_Maybe Tomorrow Delivery 78,False,False,False,False,0
+transport_method_Maybe Tomorrow Delivery 80,False,False,False,False,0
+transport_method_missing,False,False,False,False,0
+transport_method_infrequent_sklearn,False,False,False,False,0
+warehouse_Final Excel Warehouse 1,False,True,True,True,0
+warehouse_missing,False,False,False,False,0
+warehouse_infrequent_sklearn,False,False,False,False,0
+country_or_region_CT10,True,False,True,True,2
+country_or_region_CT5,False,False,False,False,0
+country_or_region_infrequent_sklearn,False,False,False,False,0
+commercial_region_RG17,False,True,True,True,1
+commercial_region_RG18,False,False,False,False,0
+commercial_region_RG19,False,False,False,False,0
+commercial_region_RG23,True,False,False,False,0
+commercial_region_RG24,True,True,False,True,3
+commercial_region_RG27,False,False,False,False,0
+commercial_region_RG28,False,False,False,False,0
+commercial_region_RG29,False,False,False,False,0
+commercial_region_RG31,False,False,False,False,0
+commercial_region_RG34,False,False,False,False,0
+commercial_region_RG9,False,False,False,False,0
+commercial_region_infrequent_sklearn,True,True,True,True,0
+island_IS1,True,False,True,True,1
+island_IS2,True,False,False,False,0
+island_IS3,False,False,False,False,0
+island_IS4,False,False,False,False,0
+island_IS5,False,False,False,False,0
+island_IS6,False,False,False,False,0
+island_IS7,True,False,False,False,0
+island_IS8,False,False,False,False,0
+island_IS9,False,False,False,False,0
+island_missing,True,False,False,False,3
+island_infrequent_sklearn,False,False,False,False,0
