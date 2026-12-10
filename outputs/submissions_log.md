@@ -3,7 +3,7 @@
 Kaggle scores are logged only; they are never used to change the design, the features or the model.
 
 **Homework (October 2026):** final submission Version 04, written by `appendix/homework/Homework_Group21_2_Pipeline.ipynb`, section 8.
-**Project (December 2026):** final submission `ML_Group_21_Final.csv`, written by `Project_Group21.ipynb`, section V (table at the end).
+**Project (December 2026):** final submission `ML_Group_21_Final.csv`, written by `Project_Group21_2_Modelling.ipynb`, section V (table at the end).
 
 | Version | Version | File | What produced it | Expected F1 (forward estimate) | Kaggle public F1 | Date |
 |---|---|---|---|---|---|
@@ -20,6 +20,6 @@ Selected on Kaggle as the final submission. Submitted as `ML_Group_21_Version05.
 
 | Version | File | What produced it | Expected F1 (forward estimate) | Kaggle public F1 | Date |
 |---|---|---|---|---|---|
-| 05 | `ML_Group_21_Version05.csv` (= `outputs/ML_Group_21_Final.csv`) | `Project_Group21.ipynb`, section V: same preprocessing and vote as Version 04, logistic regression (C = 100, balanced), 16 features, cutoff 0.35, chosen among five tuned algorithms (section III.5). **Identical to Version 04 on all 986 rows** (the validation score is flat from C = 10 upward). | 0.764 (nested forward estimate, section III.6) | 0.80382 | 8 Dec 2026 |
+| 05 | `ML_Group_21_Version05.csv` (= `outputs/ML_Group_21_Final.csv`) | `Project_Group21_2_Modelling.ipynb`, section V: same preprocessing and vote as Version 04, logistic regression (C = 100, balanced), 16 features, cutoff 0.35, chosen among five tuned algorithms (section III.5). **Identical to Version 04 on all 986 rows** (the validation score is flat from C = 10 upward). | 0.764 (nested forward estimate, section III.6) | 0.80382 | 8 Dec 2026 |
 
 Version 05 scores the same as Version 04 because its 986 labels are the same; the broader search of the project confirmed the homework's choice.

@@ -13,15 +13,22 @@ conda activate ml_homework
 jupyter notebook
 ```
 
-Open `Project_Group21.ipynb` and run Kernel → Restart & Run All (about 4 minutes).
-All paths are built from the repository root, so nothing needs changing.
+The project is in two notebooks. Open each one and run Kernel → Restart & Run All, in this order:
+
+1. `Project_Group21_1_Exploration.ipynb` (about 1 minute)
+2. `Project_Group21_2_Modelling.ipynb` (about 15 minutes on a laptop)
+
+Each notebook loads the data itself, so each one also runs on its own; Notebook 2 does not read anything
+that Notebook 1 writes. All paths are built from the repository root, so nothing needs changing.
 `pytest` from the repository root runs the tests of the shared code.
 
 ## Structure
 
 ```
-Project_Group21.ipynb    THE PROJECT NOTEBOOK: contribution, abstract, I business needs, II exploration and
-                         preprocessing, III classification and optimization, IV open-ended section, V deployment
+Project_Group21_1_Exploration.ipynb   NOTEBOOK 1: group member contribution, abstract, I business needs and
+                                      assessment approach, II.1 exploration (sections 4-17, ending in the problem log)
+Project_Group21_2_Modelling.ipynb     NOTEBOOK 2: II.2 preprocessing, III classification and optimization,
+                                      IV open-ended section, V deployment, conclusions
 src/
   helpers.py             constants, load_data(), time-ordered validation folds
   preprocessing.py       build_preprocessor(): domain rules, clientes.csv join, log1p, impute/scale/encode
@@ -32,8 +39,11 @@ src/
 tests/                   pytest tests for src/
 data/raw/                train.csv, test.csv, clientes.csv, sample_submission.csv (never edited)
 outputs/
-  ML_Group_21_Final.csv          Kaggle submission of the project (written by section V)
-  project_feature_selection.csv, project_model_comparison.csv   written by section III
+  eda_problem_log.csv, eda_problem_log.json                     problem log, written by Notebook 1 (section 17)
+  project_feature_selection.csv, project_model_comparison.csv   written by Notebook 2 (section III)
+  ML_Group_21_Final.csv          Kaggle submission of the project, written by Notebook 2 (section V)
+  ML_Group_21_Version04.csv      homework submission (section V checks the project file against it)
+  feature_selection_table.csv, model_comparison.csv             written by the homework notebooks
   validation_proposal.md         assessment strategy and decision rule
   submissions_log.md             every Kaggle submission and its score
 appendix/

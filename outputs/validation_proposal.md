@@ -2,7 +2,7 @@
 
 Author: Nikola · first version 3 Oct 2026 · **decision rule frozen 18 Oct 2026, before the final notebook run**
 
-Implemented in the homework's Notebook 2 (`appendix/homework/Homework_Group21_2_Pipeline.ipynb`, sections 2, 5 and 6) and, for the project, in `Project_Group21.ipynb` (sections I and III); see section 8.
+Implemented in the homework's Notebook 2 (`appendix/homework/Homework_Group21_2_Pipeline.ipynb`, sections 2, 5 and 6) and, for the project, in `Project_Group21_1_Exploration.ipynb` (section I) and `Project_Group21_2_Modelling.ipynb` (section III); see section 8.
 
 ## 1. Assessment strategy
 
@@ -78,7 +78,7 @@ Everything else it handed over is applied: the 90-day gap (the target is rebuilt
 
 ## 8. Project (November 2026)
 
-`Project_Group21.ipynb` uses the assessment strategy, the metric, the cutoff grid (0.20 to 0.70) and the decision rule of sections 1–4 unchanged. What was extended:
+`Project_Group21_2_Modelling.ipynb` uses the assessment strategy, the metric, the cutoff grid (0.20 to 0.70) and the decision rule of sections 1–4 unchanged. What was extended:
 
 - **Candidates:** five algorithms instead of four: logistic regression, LDA, decision tree, KNN and random forest (the brief asks for at least five covered in class).
 - **Simplicity order:** logistic regression < LDA < decision tree < KNN < random forest, by the same criterion as section 4.5. LDA was placed in the order before the project search was run.
