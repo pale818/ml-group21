@@ -5,7 +5,7 @@ Kaggle scores are logged only; they are never used to change the design, the fea
 **Homework (October 2026):** final submission Version 04, written by `appendix/homework/Homework_Group21_2_Pipeline.ipynb`, section 8.
 **Project (December 2026):** final submission `ML_Group_21_Final.csv`, written by `Project_Group21_2_Modelling.ipynb`, section V (table at the end).
 
-| Version | Version | File | What produced it | Expected F1 (forward estimate) | Kaggle public F1 | Date |
+| Version | File | What produced it | Expected F1 (forward estimate) | Kaggle public F1 | Date |
 |---|---|---|---|---|---|
 | 01 | `ML_Group_21_Version01.csv` (copy of `sample_submission.csv`) | baseline (sample file; agrees with Version03 on 90% of rows, so it is not a random guess) | – | 0.77941 | 20 Oct 2026 |
 | 02 | `ML_Group_21_Version02.csv` | earlier version of the modelling notebook, preliminary preprocessing (first domain rules), logistic regression (C = 0.1, balanced), 11 features, cutoff 0.35 | 0.765 | 0.77037 | 20 Oct 2026 |

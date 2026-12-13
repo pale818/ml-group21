@@ -4,6 +4,7 @@ Machine Learning 2026/27, group project: predict whether a customer buys again w
 purchase (`repeat_purchase_90d`, binary classification, scored with F1 on Kaggle).
 
 **Group:** Paola Caric · Vanja Cirjak · Nikola Dugandzija · **Kaggle team:** `ML_Group_21`
+**Repository:** https://github.com/pale818/ml-group21
 
 ## How to run
 

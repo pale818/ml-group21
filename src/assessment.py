@@ -114,8 +114,7 @@ def paired_comparison(scores_a, scores_b, folds):
     """Paired comparison of two score vectors on the same folds.
 
     Returns the mean difference (a − b), its standard error, the folds won by a,
-    and the p-value of the corrected resampled t-test (Nadeau & Bengio, 2003, as in
-    the lecture): the variance is inflated by (1/k + n_val/n_train).
+    and the p-value of the corrected resampled t-test (as in the lecture): the variance is inflated by (1/k + n_val/n_train).
     """
     d = np.asarray(scores_a) - np.asarray(scores_b)
     k = len(d)
